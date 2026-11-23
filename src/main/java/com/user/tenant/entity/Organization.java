@@ -6,6 +6,7 @@ import org.hibernate.annotations.UuidGenerator;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -49,7 +50,7 @@ public class Organization {
         validateString(slug,"slug", 100);
 
         this.name = name.trim();
-        this.slug = slug.trim();
+        this.slug = slug.trim().toLowerCase(Locale.ROOT);
         this.clock = Objects.requireNonNull(clock, "Clock is required");
         this.status = OrganizationStatus.ACTIVE;
     }
@@ -74,7 +75,7 @@ public class Organization {
     public void updateSlug(String slug){
         validateString(slug,"slug", 100);
 
-        this.slug = slug.trim();
+        this.slug = slug.trim().toLowerCase(Locale.ROOT);
     }
 
     public void changeStatus(OrganizationStatus status){

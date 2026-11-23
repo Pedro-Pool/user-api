@@ -63,7 +63,7 @@ class PasswordConfigTest {
         assertThat(encodedPassword).doesNotContain(rawPassword);
     }
     @Test
-    @DisplayName("Should generate different hashes for same password")
+    @DisplayName("Should support Unicode passwords")
     void test_06(){
         String rawPassword = "StrongPassword@123" + "á界\uD83D\uDE00".repeat(30);
 

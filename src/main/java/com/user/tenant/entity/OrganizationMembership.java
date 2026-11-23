@@ -58,6 +58,7 @@ public class OrganizationMembership {
 
     public OrganizationMembership(Organization organization, User user, User invitedBy, Clock clock) {
 
+        this.id = UUID.randomUUID();
         this.organization = Objects.requireNonNull(
                 organization, "Organization is required"
         );
