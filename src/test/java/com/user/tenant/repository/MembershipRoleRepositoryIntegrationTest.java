@@ -44,15 +44,6 @@ class MembershipRoleRepositoryIntegrationTest extends AbstractPostgresTest {
     @Autowired
     private EntityManager entityManager;
 
-    @BeforeEach
-    void setUp() {
-        membershipRoleRepository.deleteAll();
-        membershipRepository.deleteAll();
-        roleRepository.deleteAll();
-        organizationRepository.deleteAll();
-        userRepository.deleteAll();
-    }
-
     private Organization createOrganization(String suffix) {
         return organizationRepository.saveAndFlush(
                 new Organization(

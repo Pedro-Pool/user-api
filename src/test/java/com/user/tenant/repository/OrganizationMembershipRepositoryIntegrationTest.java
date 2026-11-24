@@ -7,7 +7,6 @@ import com.user.identity.repository.UserRepository;
 import com.user.tenant.entity.Organization;
 import com.user.tenant.entity.OrganizationMembership;
 import com.user.tenant.enums.MembershipStatus;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,16 +31,6 @@ class OrganizationMembershipRepositoryIntegrationTest extends AbstractPostgresTe
 
     @Autowired
     private UserRepository userRepository;
-
-    @BeforeEach
-    void setUp() {
-        membershipRepository.deleteAll();
-        organizationRepository.deleteAll();
-        userRepository.deleteAll();
-        membershipRepository.flush();
-        organizationRepository.flush();
-        userRepository.flush();
-    }
 
     private Organization createOrganization(String name, String slug) {
         return organizationRepository.saveAndFlush(

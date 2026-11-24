@@ -15,8 +15,7 @@ import java.util.UUID;
 public class OrganizationRole {
 
     @Id
-    @GeneratedValue
-    @UuidGenerator
+    @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

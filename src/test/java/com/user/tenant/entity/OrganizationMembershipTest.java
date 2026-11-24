@@ -32,7 +32,7 @@ class OrganizationMembershipTest {
         OrganizationMembership membership =
                 new OrganizationMembership(organization, user, invitedBy);
 
-        assertThat(membership.getId()).isNull();
+        assertThat(membership.getId()).isNotNull();
         assertThat(membership.getOrganization()).isSameAs(organization);
         assertThat(membership.getUser()).isSameAs(user);
         assertThat(membership.getInvitedBy()).isSameAs(invitedBy);
