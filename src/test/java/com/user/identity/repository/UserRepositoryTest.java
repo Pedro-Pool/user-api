@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -91,9 +92,16 @@ class UserRepositoryTest extends AbstractPostgresTest {
 
         userRepository.flush();
 
-        Pageable pageable = PageRequest.of(0, 20);
+        Pageable pageable = PageRequest.of(0, 100);
 
-        Page<User> users = userRepository.findAllByDeletedAtIsNull(pageable);
+        Page<User> users = userRepository.findAllByIdInAndDeletedAtIsNull(
+                List.of(
+                        activeUser.getId(),
+                        anotherActiveUser.getId(),
+                        deletedUser.getId()
+                ),
+                pageable
+        );
 
         assertThat(users.getContent())
                 .hasSize(2)
@@ -103,7 +111,7 @@ class UserRepositoryTest extends AbstractPostgresTest {
         assertThat(users.getTotalElements()).isEqualTo(2);
         assertThat(users.getTotalPages()).isEqualTo(1);
         assertThat(users.getNumber()).isZero();
-        assertThat(users.getSize()).isEqualTo(20);
+        assertThat(users.getSize()).isEqualTo(100);
     }
     @Test
     @DisplayName("Should verify existence only for users that are not logically deleted")
