@@ -109,6 +109,17 @@ public class OrganizationMembership {
         this.removedAt = Instant.now(clock);
     }
 
+    public void inviteAgain(User invitedBy){
+        if (status != MembershipStatus.REMOVED){
+            throw new IllegalStateException("Only removed membership can be invited again");
+        }
+
+        this.status = MembershipStatus.PENDING;
+        this.removedAt = null;
+        this.joinedAt = null;
+        this.invitedBy = invitedBy;
+    }
+
     private void ensureNotRemoved(){
         if (status == MembershipStatus.REMOVED){
             throw new IllegalStateException("A removed membership cannot be modified");

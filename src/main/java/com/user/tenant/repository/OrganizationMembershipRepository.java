@@ -23,6 +23,4 @@ public interface OrganizationMembershipRepository extends JpaRepository<Organiza
     Optional<OrganizationMembership> findByOrganization_IdAndUser_Id(UUID organizationId, UUID userId);
 
     boolean existsByOrganization_IdAndUser_Id(UUID organizationId, UUID userId);
-
-
 }

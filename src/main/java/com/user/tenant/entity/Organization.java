@@ -75,7 +75,17 @@ public class Organization {
     public void updateSlug(String slug){
         validateString(slug,"slug", 100);
 
-        this.slug = slug.trim().toLowerCase(Locale.ROOT);
+        this.slug = normalizeSlug(slug);
+    }
+
+    public static String normalizeSlug(String slug){
+        if (slug == null || slug.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Organization slug is required"
+            );
+        }
+
+        return slug.trim().toLowerCase(Locale.ROOT);
     }
 
     public void changeStatus(OrganizationStatus status){

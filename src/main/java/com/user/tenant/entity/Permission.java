@@ -33,7 +33,7 @@ public class Permission {
     @Column(name = "action", nullable = false, length = 40)
     private String action;
 
-    @Column(name = "description", length = 255)
+    @Column(name = "description")
     private String description;
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -57,37 +57,16 @@ public class Permission {
     }
 
     private void setCode(String code){
-        if (code == null || code.isBlank()){
-            throw new IllegalArgumentException("Invalid role code");
-        }
 
-        String normalized = code.trim().toUpperCase(Locale.ROOT);
-
-        if (code.length() > 120){
-            throw new IllegalArgumentException("Invalid role code");
-        }
-
-        this.code = normalized;
+        this.code = normalizedValue(code, "code", 120);
     }
     private void setResource(String resource){
-        if (resource == null || resource.isBlank()){
-            throw new IllegalArgumentException("Invalid permission resource");
-        }
 
-        String normalized = resource.trim().toUpperCase(Locale.ROOT);
-
-        if (resource.length() > 80){
-            throw new IllegalArgumentException("Invalid permission resource");
-        }
-
-        this.resource = normalized;
+        this.resource = normalizedValue(resource, "resource", 80);
     }
     private void setAction(String action){
-        if (action == null || action.isBlank() || action.length() > 40){
-            throw new IllegalArgumentException("Invalid permission action");
-        }
 
-        this.action = action.trim();
+        this.action = normalizedValue(action, "action", 40);
     }
     private void setDescription(String description){
         if (description != null && description.length() > 255){
@@ -96,6 +75,26 @@ public class Permission {
 
         this.description = description;
     }
+
+    public void updateDescription(String description){
+        setDescription(description);
+    }
+
+    private String normalizedValue(String value, String field, int maxLength){
+
+        if (value == null || value.isBlank()){
+            throw new IllegalArgumentException("Invalid permission " + field);
+        }
+
+        String normalized = value.trim().toUpperCase(Locale.ROOT);
+
+        if (normalized.length() > maxLength){
+            throw new IllegalArgumentException("Invalid permission " + field);
+        }
+
+        return normalized;
+    }
+
     @PrePersist
     protected void onCreate(){
         createdAt = Instant.now(clock);
