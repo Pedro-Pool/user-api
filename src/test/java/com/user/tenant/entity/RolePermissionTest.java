@@ -116,6 +116,12 @@ class RolePermissionTest {
     }
 
     private OrganizationRole createOrganizationRole(Organization organization) {
+        ReflectionTestUtils.setField(
+                organization,
+                "id",
+                UUID.randomUUID()
+        );
+
         OrganizationRole role = new OrganizationRole(
                 organization,
                 "ADMIN",
@@ -123,14 +129,17 @@ class RolePermissionTest {
                 "Administrative role"
         );
 
-        ReflectionTestUtils.setField(role, "id", UUID.randomUUID());
+        ReflectionTestUtils.setField(
+                role,
+                "id",
+                UUID.randomUUID()
+        );
 
         return role;
     }
 
     private Permission createPermission() {
         Permission permission = new Permission(
-                "user.read",
                 "user",
                 "read",
                 "Read users"

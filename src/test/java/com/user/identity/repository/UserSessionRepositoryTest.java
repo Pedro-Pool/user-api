@@ -4,7 +4,7 @@ package com.user.identity.repository;
 import com.user.AbstractPostgresTest;
 import com.user.identity.entity.User;
 import com.user.identity.entity.UserSession;
-import com.user.security.SessionRevocationReason;
+import com.user.security.session.SessionRevocationReason;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.BeforeEach;

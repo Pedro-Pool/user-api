@@ -15,70 +15,66 @@ class PermissionTest {
     @DisplayName("Should create permission with valid data")
     void test_01() {
         Permission permission = new Permission(
-                "USER_READ",
                 "USER",
                 "READ",
                 "Allows reading users"
         );
 
         assertNotNull(permission);
-        assertEquals("USER_READ", permission.getCode());
+        assertEquals("USER.READ", permission.getCode());
         assertEquals("USER", permission.getResource());
         assertEquals("READ", permission.getAction());
         assertEquals("Allows reading users", permission.getDescription());
     }
     @Test
-    @DisplayName("Should reject invalid permission code")
+    @DisplayName("Should reject invalid permission resource")
     void test_02() {
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class, () ->
-                        new Permission(null, "USER", "READ", null)
+                        new Permission( null, "READ", null)
                 ),
                 () -> assertThrows(IllegalArgumentException.class, () ->
-                        new Permission("", "USER", "READ", null)
+                        new Permission( "", "READ", null)
                 ),
                 () -> assertThrows(IllegalArgumentException.class, () ->
-                        new Permission("   ", "USER", "READ", null)
+                        new Permission( "   ", "READ", null)
                 ),
                 () -> assertThrows(IllegalArgumentException.class, () ->
-                        new Permission("A".repeat(121), "USER", "READ", null)
-                )
-        );
-    }
-    @Test
-    @DisplayName("Should reject invalid permission resource")
-    void test_03() {
-        assertAll(
-                () -> assertThrows(IllegalArgumentException.class, () ->
-                        new Permission("USER_READ", null, "READ", null)
-                ),
-                () -> assertThrows(IllegalArgumentException.class, () ->
-                        new Permission("USER_READ", "", "READ", null)
-                ),
-                () -> assertThrows(IllegalArgumentException.class, () ->
-                        new Permission("USER_READ", "   ", "READ", null)
-                ),
-                () -> assertThrows(IllegalArgumentException.class, () ->
-                        new Permission("USER_READ", "A".repeat(81), "READ", null)
+                        new Permission( "A".repeat(81), "READ", null)
                 )
         );
     }
     @Test
     @DisplayName("Should reject invalid permission action")
-    void test_04() {
+    void test_03() {
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class, () ->
-                        new Permission("USER_READ", "USER", null, null)
+                        new Permission( "USER", null, null)
                 ),
                 () -> assertThrows(IllegalArgumentException.class, () ->
-                        new Permission("USER_READ", "USER", "", null)
+                        new Permission( "USER", "", null)
                 ),
                 () -> assertThrows(IllegalArgumentException.class, () ->
-                        new Permission("USER_READ", "USER", "   ", null)
+                        new Permission( "USER", "   ", null)
                 ),
                 () -> assertThrows(IllegalArgumentException.class, () ->
-                        new Permission("USER_READ", "USER", "A".repeat(41), null)
+                        new Permission( "USER", "A".repeat(41), null)
                 )
+        );
+    }
+    @Test
+    @DisplayName("Should generate permission code from resource and action")
+    void test_04() {
+        Permission permission = new Permission(
+                " user ",
+                " read ",
+                "Read users"
+        );
+
+        assertAll(
+                () -> assertEquals("USER", permission.getResource()),
+                () -> assertEquals("READ", permission.getAction()),
+                () -> assertEquals("USER.READ", permission.getCode())
         );
     }
     @Test
@@ -86,7 +82,6 @@ class PermissionTest {
     void test_05() {
         assertThrows(IllegalArgumentException.class, () ->
                 new Permission(
-                        "USER_READ",
                         "USER",
                         "READ",
                         "A".repeat(256)
@@ -97,7 +92,6 @@ class PermissionTest {
     @DisplayName("Should allow null description")
     void test_06() {
         Permission permission = new Permission(
-                "USER_READ",
                 "USER",
                 "READ",
                 null
@@ -109,13 +103,12 @@ class PermissionTest {
     @DisplayName("Should trim permission fields")
     void test_07() {
         Permission permission = new Permission(
-                " USER_READ ",
                 " USER ",
                 " READ ",
                 "Description"
         );
 
-        assertEquals("USER_READ", permission.getCode());
+        assertEquals("USER.READ", permission.getCode());
         assertEquals("USER", permission.getResource());
         assertEquals("READ", permission.getAction());
     }
@@ -130,7 +123,6 @@ class PermissionTest {
         );
 
         Permission permission = new Permission(
-                "USER_READ",
                 "USER",
                 "READ",
                 null,
@@ -146,7 +138,6 @@ class PermissionTest {
     void test_09() {
         assertThrows(NullPointerException.class, () ->
                 new Permission(
-                        "USER_READ",
                         "USER",
                         "READ",
                         null,

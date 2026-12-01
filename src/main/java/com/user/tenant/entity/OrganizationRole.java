@@ -2,7 +2,6 @@ package com.user.tenant.entity;
 
 
 import jakarta.persistence.*;
-import org.hibernate.annotations.UuidGenerator;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -66,25 +65,33 @@ public class OrganizationRole {
     }
 
     private void setCode(String code){
+
+        this.code = normalizedCode(code);
+    }
+
+    public static String normalizedCode(String code){
         if (code == null || code.isBlank()){
             throw new IllegalArgumentException("Invalid role code");
         }
 
         String normalized = code.trim().toUpperCase(Locale.ROOT);
 
-        if (code.length() > 60){
+        if (normalized.length() > 60){
             throw new IllegalArgumentException("Invalid role code");
         }
 
-        this.code = normalized;
+        return normalized;
     }
 
     private void setName(String name){
-        if (name == null || name.isBlank() || name.length() > 100){
+
+        String normalized = name == null ? null : name.trim();
+
+        if (normalized == null || normalized.isBlank() || normalized.length() > 100){
             throw new IllegalArgumentException("Invalid role name");
         }
 
-        this.name = name.trim();
+        this.name = normalized;
     }
 
     private void setDescription(String description){

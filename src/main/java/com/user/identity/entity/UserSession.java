@@ -1,6 +1,6 @@
 package com.user.identity.entity;
 
-import com.user.security.SessionRevocationReason;
+import com.user.security.session.SessionRevocationReason;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UuidGenerator;

@@ -1,0 +1,2 @@
+ALTER TABLE permissions
+    ALTER COLUMN code TYPE VARCHAR(121);

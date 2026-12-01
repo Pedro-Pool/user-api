@@ -24,7 +24,7 @@ public class Permission {
     @UuidGenerator
     private UUID id;
 
-    @Column(name = "code", nullable = false, unique = true, length = 120)
+    @Column(name = "code", nullable = false, unique = true, length = 121)
     private String code;
 
     @Column(name = "resource", nullable = false, length = 80)
@@ -44,21 +44,17 @@ public class Permission {
 
     protected Permission(){}
 
-    public Permission(String code, String resource, String action, String description) {
-        this(code, resource, action, description, Clock.systemUTC());
+    public Permission(String resource, String action, String description) {
+        this(resource, action, description, Clock.systemUTC());
     }
 
-    public Permission(String code, String resource, String action, String description, Clock clock) {
-        setCode(code);
+    public Permission(String resource, String action, String description, Clock clock) {
+
         setResource(resource);
         setAction(action);
+        this.code = this.resource + "." + this.action;
         setDescription(description);
         this.clock = Objects.requireNonNull(clock, "Clock is required");
-    }
-
-    private void setCode(String code){
-
-        this.code = normalizedValue(code, "code", 120);
     }
     private void setResource(String resource){
 
@@ -80,7 +76,7 @@ public class Permission {
         setDescription(description);
     }
 
-    private String normalizedValue(String value, String field, int maxLength){
+    public static String normalizedValue(String value, String field, int maxLength){
 
         if (value == null || value.isBlank()){
             throw new IllegalArgumentException("Invalid permission " + field);

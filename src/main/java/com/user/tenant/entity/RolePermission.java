@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Objects;
+import java.util.UUID;
 
 @Entity
 @Table(name = "role_permissions")
@@ -60,14 +61,23 @@ public class RolePermission {
 
         this.permission = Objects.requireNonNull(permission, "Permission is required");
 
-        this.organization = organizationRole.getOrganization();
-        this.assignedBy = assignedBy;
-
         this.clock = Objects.requireNonNull(clock, "Clock is required");
 
+        Organization roleOrganization = Objects.requireNonNull(organizationRole.getOrganization(),
+                "Role organization is required");
+
+        Objects.requireNonNull(roleOrganization.getId(),
+                "Role organization is required");
+
+        this.organization = roleOrganization;
+        this.assignedBy = assignedBy;
+
+        UUID roleId = Objects.requireNonNull(organizationRole.getId(), "Role ID is required");
+        UUID permissionId = Objects.requireNonNull(permission.getId(), "Permission ID is required");
+
         this.id = new RolePermissionId(
-                organizationRole.getId(),
-                permission.getId()
+                roleId,
+                permissionId
         );
 
         this.assignedAt = Instant.now(this.clock);

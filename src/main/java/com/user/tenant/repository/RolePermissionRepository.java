@@ -29,4 +29,6 @@ public interface RolePermissionRepository extends JpaRepository<RolePermission, 
     );
 
     Page<RolePermission> findAllByOrganization_Id(UUID organizationId, Pageable pageable);
+
+    Page<RolePermission> findAllByOrganizationRole_Id(UUID roleId, Pageable pageable);
 }

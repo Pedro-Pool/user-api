@@ -4,10 +4,12 @@ package com.user.tenant.entity;
 import com.user.identity.entity.User;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -21,7 +23,16 @@ class MembershipRoleTest {
             Clock.fixed(fixedInstant, ZoneOffset.UTC);
 
     private Organization createOrganization() {
-        return new Organization("Organization", "organization");
+        Organization organization =
+                new Organization("Organization", "organization");
+
+        ReflectionTestUtils.setField(
+                organization,
+                "id",
+                UUID.randomUUID()
+        );
+
+        return organization;
     }
 
     private OrganizationMembership createMembership(

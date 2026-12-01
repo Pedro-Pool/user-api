@@ -1,6 +1,6 @@
 package com.user.identity.entity;
 
-import com.user.security.SessionRevocationReason;
+import com.user.security.session.SessionRevocationReason;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
