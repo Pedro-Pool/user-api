@@ -1,4 +1,3 @@
-
 package com.user.identity.service;
 
 import com.user.AbstractPostgresTest;
@@ -13,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -27,6 +27,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("test")
@@ -35,7 +38,7 @@ class EmailVerificationServiceIntegrationTest extends AbstractPostgresTest {
     @Autowired
     private EmailVerificationService verificationService;
 
-    @Autowired
+    @MockitoSpyBean
     private EmailVerificationTokenRepository tokenRepository;
 
     @Autowired
@@ -153,7 +156,37 @@ class EmailVerificationServiceIntegrationTest extends AbstractPostgresTest {
 
         assertThat(persistedEmail.getVerifiedAt()).isNotNull();
     }
+    @Test
+    @DisplayName("Should rollback previous token revocation when new token creation fails")
+    void test_02() {
+        User user = userRepository.saveAndFlush(
+                new User("Test", "pedro", "silva")
+        );
 
+        UserEmail userEmail = userEmailRepository.saveAndFlush(
+                new UserEmail(
+                        user,
+                        "rollback-" + UUID.randomUUID() + "@email.com"
+                )
+        );
+
+        verificationService.createToken(userEmail);
+
+        doThrow(new IllegalStateException("Token persistence failed"))
+                .when(tokenRepository)
+                .save(any(EmailVerificationToken.class));
+
+        assertThatThrownBy(() -> verificationService.createToken(userEmail))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Token persistence failed");
+
+        var tokens = tokenRepository.findAllByUserEmail_Id(userEmail.getId());
+
+        assertThat(tokens).hasSize(1);
+        assertThat(tokens.getFirst().getRevokedAt()).isNull();
+        assertThat(tokens.getFirst().getUsedAt()).isNull();
+        assertThat(tokens.getFirst().isActive()).isTrue();
+    }
     private void await(CountDownLatch latch) {
         try {
             if (!latch.await(5, TimeUnit.SECONDS)) {

@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Base64;
+import java.util.Objects;
 
 @Service
 public class EmailVerificationService {
@@ -25,8 +26,8 @@ public class EmailVerificationService {
     private final Clock clock;
 
     public EmailVerificationService(EmailVerificationTokenRepository tokenRepository, Clock clock) {
-        this.tokenRepository = tokenRepository;
-        this.clock = clock;
+        this.tokenRepository = Objects.requireNonNull(tokenRepository, "Token repository is required");
+        this.clock = Objects.requireNonNull(clock, "Clock is required");
     }
 
     @Transactional

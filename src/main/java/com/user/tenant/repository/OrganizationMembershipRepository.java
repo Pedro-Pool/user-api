@@ -11,7 +11,11 @@ import java.util.UUID;
 
 public interface OrganizationMembershipRepository extends JpaRepository<OrganizationMembership, UUID> {
 
+    Page<OrganizationMembership> findAllByOrganization_IdAndUser_Id(UUID organizationId,UUID userId, Pageable pageable);
+
     Page<OrganizationMembership> findAllByUser_Id(UUID userId, Pageable pageable);
+
+    Optional<OrganizationMembership> findByIdAndUser_Id(UUID membershipId, UUID userId);
 
     Page<OrganizationMembership> findAllByOrganization_Id(UUID organizationId, Pageable pageable);
 
@@ -21,6 +25,8 @@ public interface OrganizationMembershipRepository extends JpaRepository<Organiza
             Pageable pageable);
 
     Optional<OrganizationMembership> findByOrganization_IdAndUser_Id(UUID organizationId, UUID userId);
+
+    Optional<OrganizationMembership> findByIdAndOrganization_Id(UUID membershipId, UUID organizationId);
 
     boolean existsByOrganization_IdAndUser_Id(UUID organizationId, UUID userId);
 }

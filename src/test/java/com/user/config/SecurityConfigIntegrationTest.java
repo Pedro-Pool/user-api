@@ -1,6 +1,7 @@
 package com.user.config;
 
 import com.user.security.context.TenantContext;
+import com.user.security.session.UserSessionValidationService;
 import com.user.security.token.jwt.JwtTokenValidationException;
 import com.user.security.token.jwt.JwtTokenValidator;
 import io.jsonwebtoken.Claims;
@@ -40,6 +41,9 @@ class SecurityConfigIntegrationTest {
 
     @MockitoBean
     private JwtTokenValidator jwtTokenValidator;
+
+    @MockitoBean
+    private UserSessionValidationService userSessionValidationService;
 
     private final UUID userId = UUID.randomUUID();
     private final UUID sessionId = UUID.randomUUID();
@@ -114,6 +118,9 @@ class SecurityConfigIntegrationTest {
 
         when(jwtTokenValidator.validate(token))
                 .thenReturn(validatedToken);
+
+        when(userSessionValidationService.isActive(userId, sessionId))
+                .thenReturn(true);
     }
 
     @Test
@@ -160,6 +167,8 @@ class SecurityConfigIntegrationTest {
     void test_04() throws Exception {
 
         String token = "valid.jwt.token";
+
+        mockValidJwt(token);
 
         @SuppressWarnings("unchecked")
         Jws<Claims> validatedToken = mock(Jws.class);
@@ -485,6 +494,8 @@ class SecurityConfigIntegrationTest {
     void test_20() throws Exception {
 
         String token = "valid.jwt.token";
+
+        mockValidJwt(token);
         UUID organizationId = UUID.randomUUID();
 
         @SuppressWarnings("unchecked")
@@ -604,5 +615,30 @@ class SecurityConfigIntegrationTest {
         );
 
         verify(jwtTokenValidator).validate(token);
+    }
+    @Test
+    @DisplayName("Should reject valid Jwt when session is revoked")
+    void test_26() throws Exception {
+
+        String token = "revoked-session.jwt.token";
+        UUID organizationId = UUID.randomUUID();
+
+        mockValidJwt(token);
+
+        when(userSessionValidationService.isActive(userId, sessionId))
+                .thenReturn(false);
+
+        mockMvc.perform(get(
+                        "/api/organizations/" + organizationId + "/test/security-context"
+                )
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+
+        assertThat(TenantContext.getOrganizationId()).isNull();
+
+        verify(jwtTokenValidator).validate(token);
+
+        verify(userSessionValidationService)
+                .isActive(userId, sessionId);
     }
 }

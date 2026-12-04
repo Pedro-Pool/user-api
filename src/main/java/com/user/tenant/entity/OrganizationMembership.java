@@ -110,6 +110,8 @@ public class OrganizationMembership {
     }
 
     public void inviteAgain(User invitedBy){
+        Objects.requireNonNull(invitedBy, "Invited by user is required");
+
         if (status != MembershipStatus.REMOVED){
             throw new IllegalStateException("Only removed membership can be invited again");
         }

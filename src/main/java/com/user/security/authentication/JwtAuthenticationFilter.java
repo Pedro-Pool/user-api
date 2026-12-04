@@ -1,5 +1,6 @@
 package com.user.security.authentication;
 
+import com.user.security.session.UserSessionValidationService;
 import com.user.security.token.jwt.JwtTokenValidationException;
 import com.user.security.token.jwt.JwtTokenValidator;
 import io.jsonwebtoken.Claims;
@@ -23,12 +24,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtTokenValidator jwtTokenValidator;
     private final AuthenticationEntryPoint authenticationEntryPoint;
+    private final UserSessionValidationService userSessionValidationService;
 
     public JwtAuthenticationFilter(
             JwtTokenValidator jwtTokenValidator,
-            AuthenticationEntryPoint authenticationEntryPoint) {
+            AuthenticationEntryPoint authenticationEntryPoint,
+            UserSessionValidationService userSessionValidationService) {
+
         this.jwtTokenValidator = jwtTokenValidator;
         this.authenticationEntryPoint = authenticationEntryPoint;
+        this.userSessionValidationService = userSessionValidationService;
     }
 
     @Override
@@ -63,10 +68,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             Claims claims = validatedToken.getPayload();
 
-            principal = new AuthenticatedUser(
-                    UUID.fromString(claims.getSubject()),
-                    UUID.fromString(claims.get("sid", String.class))
-            );
+            UUID userId = UUID.fromString(claims.getSubject());
+            UUID sessionId = UUID.fromString(claims.get("sid", String.class));
+
+            if (!userSessionValidationService.isActive(userId, sessionId)){
+                SecurityContextHolder.clearContext();
+                reject(request, response);
+                return;
+            }
+
+            principal = new AuthenticatedUser(userId, sessionId);
 
         } catch (JwtTokenValidationException | IllegalArgumentException exception){
             SecurityContextHolder.clearContext();

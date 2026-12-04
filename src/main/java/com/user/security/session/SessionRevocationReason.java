@@ -7,5 +7,6 @@ public enum SessionRevocationReason {
     SESSION_EXPIRED,
     INACTIVITY,
     ADMIN_REVOCATION,
-    SECURITY_ACTION
+    SECURITY_ACTION,
+    PASSWORD_RECOVERY
 }

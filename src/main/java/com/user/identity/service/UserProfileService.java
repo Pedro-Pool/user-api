@@ -8,6 +8,7 @@ import com.user.identity.exception.UserProfileValidationException;
 import com.user.identity.repository.UserRepository;
 import com.user.identity.validation.ValidationResult;
 import com.user.identity.validation.user.UserProfileValidation;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,7 @@ public class UserProfileService {
         this.userRepository = Objects.requireNonNull(userRepository);
     }
 
+    @PreAuthorize("@authenticatedUserContext.getCurrentUserId().equals(#p0)")
     @Transactional(readOnly = true)
     public UserResponse getProfile(UUID userId){
         Objects.requireNonNull(userId, "User ID is required");
@@ -44,6 +46,7 @@ public class UserProfileService {
         );
     }
 
+    @PreAuthorize("@authenticatedUserContext.getCurrentUserId().equals(#p0)")
     public UserResponse updateProfile(UUID userId, UserProfileUpdateRequest request){
         Objects.requireNonNull(userId, "User ID is required");
 

@@ -115,7 +115,13 @@ public class UserCredentialServiceTest {
                 .isInstanceOf(PasswordValidationException.class)
                 .hasMessage("Password validation failed");
 
-        verifyNoInteractions(passwordService, userCredentialRepository);
+        verifyNoInteractions(passwordService);
+
+        verify(userCredentialRepository)
+                .findByUser_Id(user.getId());
+
+        verify(userCredentialRepository, never())
+                .save(any(UserCredential.class));
     }
     @Test
     @DisplayName("Should not persist credential when password validation fails")
@@ -135,7 +141,13 @@ public class UserCredentialServiceTest {
                 .isInstanceOf(PasswordValidationException.class)
                 .hasMessage("Password validation failed");
 
-        verifyNoInteractions(passwordService, userCredentialRepository);
+        verifyNoInteractions(passwordService);
+
+        verify(userCredentialRepository)
+                .findByUser_Id(user.getId());
+
+        verify(userCredentialRepository, never())
+                .save(any(UserCredential.class));
     }
     @Test
     @DisplayName("Should reject null user")

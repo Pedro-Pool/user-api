@@ -69,7 +69,6 @@ public class UserRegistrationService {
         );
     }
 
-
     private void validateRequest(UserRegistrationRequest request){
         Set<ConstraintViolation<UserRegistrationRequest>> violations =
                 validator.validate(request);

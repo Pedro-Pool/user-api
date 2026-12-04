@@ -9,8 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface EmailVerificationTokenRepository
-        extends JpaRepository<EmailVerificationToken, UUID> {
+public interface EmailVerificationTokenRepository extends JpaRepository<EmailVerificationToken, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<EmailVerificationToken>
     findByTokenHashAndUsedAtIsNullAndRevokedAtIsNull(byte[] tokenHash);

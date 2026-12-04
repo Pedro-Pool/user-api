@@ -1,5 +1,6 @@
 package com.user.security.authentication;
 
+import com.user.security.session.UserSessionValidationService;
 import com.user.security.token.jwt.JwtTokenValidationException;
 import com.user.security.token.jwt.JwtTokenValidator;
 import io.jsonwebtoken.Jwts;
@@ -7,6 +8,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.Authentication;
@@ -30,6 +32,7 @@ class JwtAuthenticationFilterTest {
     private JwtTokenValidator jwtTokenValidator;
     private AuthenticationEntryPoint authenticationEntryPoint;
     private JwtAuthenticationFilter filter;
+    private UserSessionValidationService userSessionValidationService;
 
     private final UUID userId = UUID.randomUUID();
     private final UUID sessionId = UUID.randomUUID();
@@ -37,13 +40,13 @@ class JwtAuthenticationFilterTest {
     @BeforeEach
     void setUp() {
         jwtTokenValidator = mock(JwtTokenValidator.class);
-        authenticationEntryPoint = new HttpStatusEntryPoint(
-                org.springframework.http.HttpStatus.UNAUTHORIZED
-        );
+        authenticationEntryPoint = new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED);
+        userSessionValidationService = mock(UserSessionValidationService.class);
 
         filter = new JwtAuthenticationFilter(
                 jwtTokenValidator,
-                authenticationEntryPoint
+                authenticationEntryPoint,
+                userSessionValidationService
         );
 
         SecurityContextHolder.clearContext();
@@ -76,6 +79,9 @@ class JwtAuthenticationFilterTest {
 
         when(jwtTokenValidator.validate(token))
                 .thenReturn(createValidJws());
+
+        when(userSessionValidationService.isActive(userId, sessionId))
+                .thenReturn(true);
 
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("Authorization", "Bearer " + token);
@@ -211,6 +217,33 @@ class JwtAuthenticationFilterTest {
         assertEquals(401, response.getStatus());
         assertNull(SecurityContextHolder.getContext().getAuthentication());
     }
+    @Test
+    @DisplayName("Should reject token when session is revoked")
+    void test_09() throws Exception {
+        String token = "valid.jwt.token";
+
+        when(jwtTokenValidator.validate(token))
+                .thenReturn(createValidJws());
+
+        when(userSessionValidationService.isActive(userId, sessionId))
+                .thenReturn(false);
+
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer " + token);
+
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        MockFilterChain chain = new MockFilterChain();
+
+        filter.doFilter(request, response, chain);
+
+        assertEquals(401, response.getStatus());
+        assertNull(SecurityContextHolder.getContext().getAuthentication());
+        assertNull(chain.getRequest());
+
+        verify(userSessionValidationService).isActive(userId, sessionId);
+    }
+
 
     private io.jsonwebtoken.Jws<io.jsonwebtoken.Claims> createValidJws() {
         return createJws(userId.toString(), sessionId.toString());

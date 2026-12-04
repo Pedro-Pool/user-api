@@ -7,10 +7,12 @@ import com.user.identity.entity.User;
 import com.user.identity.entity.UserCredential;
 import com.user.identity.entity.UserEmail;
 import com.user.identity.entity.UserStatus;
+import com.user.identity.exception.PasswordValidationException;
 import com.user.identity.repository.EmailVerificationTokenRepository;
 import com.user.identity.repository.UserCredentialRepository;
 import com.user.identity.repository.UserEmailRepository;
 import com.user.identity.repository.UserRepository;
+import jakarta.validation.ConstraintViolationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +26,6 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
-
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("test")
 @DisplayName("UserRegistrationService integration tests")
@@ -181,7 +182,7 @@ class UserRegistrationServiceIntegrationTest extends AbstractPostgresTest {
 
         assertThat(userCredentialRepository.findByUser_Id(
                 firstResponse.user().id()
-        )).isNotNull();
+        )).isPresent();
 
         assertThat(userEmailRepository
                 .findByNormalizedEmailAndRetiredAtIsNull(email))
@@ -273,5 +274,108 @@ class UserRegistrationServiceIntegrationTest extends AbstractPostgresTest {
         assertThat(userCredentialRepository.count()).isEqualTo(credentialsBefore);
         assertThat(userEmailRepository.count()).isEqualTo(emailsBefore);
         assertThat(tokenRepository.count()).isEqualTo(tokensBefore);
+    }
+    @Test
+    @DisplayName("Should reject null registration request")
+    void test_05() {
+        long usersBefore = userRepository.count();
+        long credentialsBefore = userCredentialRepository.count();
+        long emailsBefore = userEmailRepository.count();
+        long tokensBefore = tokenRepository.count();
+
+        assertThatThrownBy(() ->
+                userRegistrationService.register(null)
+        )
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Registration request is required");
+
+        assertThat(userRepository.count()).isEqualTo(usersBefore);
+        assertThat(userCredentialRepository.count()).isEqualTo(credentialsBefore);
+        assertThat(userEmailRepository.count()).isEqualTo(emailsBefore);
+        assertThat(tokenRepository.count()).isEqualTo(tokensBefore);
+    }
+
+    @Test
+    @DisplayName("Should reject registration with invalid display name")
+    void test_06() {
+        UserRegistrationRequest request = new UserRegistrationRequest(
+                "",
+                "Test",
+                "User",
+                uniqueEmail(),
+                "StrongPassword123!"
+        );
+
+        assertThatThrownBy(() ->
+                userRegistrationService.register(request)
+        ).isInstanceOf(ConstraintViolationException.class);
+
+        assertThat(userRepository.findAllByDeletedAtIsNull(PageRequest.of(0, 20))
+                .getContent())
+                .noneMatch(user -> "".equals(user.getDisplayName()));
+    }
+
+    @Test
+    @DisplayName("Should reject registration with invalid first name")
+    void test_07() {
+        UserRegistrationRequest request = new UserRegistrationRequest(
+                "Test User",
+                "",
+                "User",
+                uniqueEmail(),
+                "StrongPassword123!"
+        );
+
+        assertThatThrownBy(() ->
+                userRegistrationService.register(request)
+        ).isInstanceOf(ConstraintViolationException.class);
+    }
+
+    @Test
+    @DisplayName("Should reject registration with invalid last name")
+    void test_08() {
+        UserRegistrationRequest request = new UserRegistrationRequest(
+                "Test User",
+                "Test",
+                "",
+                uniqueEmail(),
+                "StrongPassword123!"
+        );
+
+        assertThatThrownBy(() ->
+                userRegistrationService.register(request)
+        ).isInstanceOf(ConstraintViolationException.class);
+    }
+
+    @Test
+    @DisplayName("Should reject registration with invalid email")
+    void test_09() {
+        UserRegistrationRequest request = new UserRegistrationRequest(
+                "Test User",
+                "Test",
+                "User",
+                "invalid-email",
+                "StrongPassword123!"
+        );
+
+        assertThatThrownBy(() ->
+                userRegistrationService.register(request)
+        ).isInstanceOf(ConstraintViolationException.class);
+    }
+
+    @Test
+    @DisplayName("Should reject registration with invalid password")
+    void test_10() {
+        UserRegistrationRequest request = new UserRegistrationRequest(
+                "Test User",
+                "Test",
+                "User",
+                uniqueEmail(),
+                "weak"
+        );
+
+        assertThatThrownBy(() ->
+                userRegistrationService.register(request)
+        ).isInstanceOf(PasswordValidationException.class);
     }
 }

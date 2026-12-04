@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 @Transactional
-class AuthorizationRepositoryTest extends AbstractPostgresTest {
+class AuthorizationRepositoryIntegrationTest extends AbstractPostgresTest {
 
     private static final Instant NOW =
             Instant.parse("2026-11-30T12:00:00Z");

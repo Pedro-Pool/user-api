@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @AutoConfigureTestDatabase(
         replace = AutoConfigureTestDatabase.Replace.NONE
 )
-class UserEmailRepositoryTest extends AbstractPostgresTest {
+class UserEmailRepositoryIntegrationTest extends AbstractPostgresTest {
 
     @Autowired
     private UserRepository userRepository;

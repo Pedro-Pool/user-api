@@ -1,4 +1,3 @@
-
 package com.user.identity.entity;
 
 import jakarta.persistence.*;
@@ -75,7 +74,7 @@ public class EmailVerificationToken {
             );
         }
 
-        this.userEmail = userEmail;
+        this.userEmail = (userEmail);
         this.tokenHash = tokenHash.clone();
         this.expiresAt = expiresAt;
         this.clock = clock;

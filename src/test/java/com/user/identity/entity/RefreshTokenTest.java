@@ -1,4 +1,3 @@
-
 package com.user.identity.entity;
 
 import org.junit.jupiter.api.DisplayName;
@@ -50,8 +49,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("01 - Should create refresh token with valid data")
-    void shouldCreateRefreshTokenWithValidData() {
+    @DisplayName("Should create refresh token with valid data")
+    void test_01() {
         UserSession session = createSession();
         byte[] hash = new byte[32];
 
@@ -73,8 +72,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("02 - Should inherit token family ID from session")
-    void shouldInheritTokenFamilyIdFromSession() {
+    @DisplayName("Should inherit token family ID from session")
+    void test_02() {
         UserSession session = createSession();
 
         RefreshToken token = createRefreshToken(session);
@@ -86,8 +85,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("03 - Should reject null session")
-    void shouldRejectNullSession() {
+    @DisplayName("Should reject null session")
+    void test_03() {
         assertThrows(
                 NullPointerException.class,
                 () -> new RefreshToken(
@@ -100,8 +99,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("04 - Should reject null token hash")
-    void shouldRejectNullTokenHash() {
+    @DisplayName("Should reject null token hash")
+    void test_04() {
         UserSession session = createSession();
 
         assertThrows(
@@ -116,8 +115,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("05 - Should reject token hash with invalid length")
-    void shouldRejectTokenHashWithInvalidLength() {
+    @DisplayName("Should reject token hash with invalid length")
+    void test_05() {
         UserSession session = createSession();
 
         assertThrows(
@@ -132,8 +131,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("06 - Should reject expiration at or before issuance")
-    void shouldRejectExpirationAtOrBeforeIssuance() {
+    @DisplayName("Should reject expiration at or before issuance")
+    void test_06() {
         UserSession session = createSession();
 
         assertThrows(
@@ -158,8 +157,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("07 - Should reject expiration after session expiration")
-    void shouldRejectExpirationAfterSessionExpiration() {
+    @DisplayName("Should reject expiration after session expiration")
+    void test_07() {
         UserSession session = createSession();
 
         assertThrows(
@@ -174,8 +173,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("08 - Should consume token and associate replacement")
-    void shouldConsumeTokenAndAssociateReplacement() {
+    @DisplayName("Should consume token and associate replacement")
+    void test_08() {
         UserSession session = createSession();
 
         RefreshToken original = createRefreshToken(session);
@@ -190,8 +189,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("09 - Should reject replacement from another session")
-    void shouldRejectReplacementFromAnotherSession() {
+    @DisplayName("Should reject replacement from another session")
+    void test_09() {
         RefreshToken original = createRefreshToken(createSession());
 
         RefreshToken replacement = createRefreshToken(createSession());
@@ -206,8 +205,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("10 - Should reject token replacing itself")
-    void shouldRejectTokenReplacingItself() {
+    @DisplayName("Should reject token replacing itself")
+    void test_10() {
         RefreshToken token = createRefreshToken(createSession());
 
         assertThrows(
@@ -220,8 +219,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("11 - Should prevent token from being consumed twice")
-    void shouldPreventTokenFromBeingConsumedTwice() {
+    @DisplayName("Should prevent token from being consumed twice")
+    void test_11() {
         UserSession session = createSession();
 
         RefreshToken original = createRefreshToken(session);
@@ -243,8 +242,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("12 - Should reject consumption after expiration")
-    void shouldRejectConsumptionAfterExpiration() {
+    @DisplayName("Should reject consumption after expiration")
+    void test_12() {
         UserSession session = createSession();
 
         RefreshToken token = new RefreshToken(
@@ -266,8 +265,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("13 - Should revoke token")
-    void shouldRevokeToken() {
+    @DisplayName("Should revoke token")
+    void test_13() {
         RefreshToken token = createRefreshToken(createSession());
 
         token.revoke(NOW.plusSeconds(60));
@@ -276,8 +275,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("14 - Should reject revocation before issuance")
-    void shouldRejectRevocationBeforeIssuance() {
+    @DisplayName("Should reject revocation before issuance")
+    void test_14() {
         RefreshToken token = createRefreshToken(createSession());
 
         assertThrows(
@@ -287,8 +286,8 @@ class RefreshTokenTest {
     }
 
     @Test
-    @DisplayName("15 - Should determine token activity correctly")
-    void shouldDetermineTokenActivityCorrectly() {
+    @DisplayName("Should determine token activity correctly")
+    void test_15() {
         UserSession session = createSession();
 
         RefreshToken activeToken = createRefreshToken(session);

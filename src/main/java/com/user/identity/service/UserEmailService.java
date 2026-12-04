@@ -4,6 +4,7 @@ import com.user.identity.entity.User;
 import com.user.identity.entity.UserEmail;
 import com.user.identity.repository.UserEmailRepository;
 import com.user.identity.repository.UserRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +26,7 @@ public class UserEmailService {
         this.userEmailRepository = Objects.requireNonNull(userEmailRepository);
         this.emailVerificationService = Objects.requireNonNull(emailVerificationService);
     }
+    @PreAuthorize("@authenticatedUserContext.getCurrentUserId().equals(#p0)")
     @Transactional
     public EmailVerificationChallenge registerEmail(UUID userId, String rawEmail){
         User user = userRepository.findByIdAndDeletedAtIsNull(userId)
@@ -40,6 +42,7 @@ public class UserEmailService {
 
         return emailVerificationService.createToken(userEmail);
     }
+    @PreAuthorize("@authenticatedUserContext.getCurrentUserId().equals(#p0)")
     @Transactional
     public void retireEmail(UUID userId, UUID emailId) {
         UserEmail email = findOwnedActiveEmail(userId, emailId);
@@ -48,6 +51,7 @@ public class UserEmailService {
 
         userEmailRepository.saveAndFlush(email);
     }
+    @PreAuthorize("@authenticatedUserContext.getCurrentUserId().equals(#p0)")
     @Transactional
     public EmailVerificationChallenge resendVerification(UUID userId, UUID emailId){
         UserEmail email = findOwnedActiveEmail(userId, emailId);
@@ -58,6 +62,7 @@ public class UserEmailService {
 
         return emailVerificationService.createToken(email);
     }
+    @PreAuthorize("@authenticatedUserContext.getCurrentUserId().equals(#p0)")
     @Transactional
     public void setPrimaryEmail(UUID userId, UUID emailId){
         UserEmail newPrimary = findOwnedActiveEmail(userId, emailId);

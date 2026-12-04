@@ -35,6 +35,10 @@ public class UserCredentialService {
     public UserCredential createCredential(User user, String rawPassword){
         Objects.requireNonNull(user, "User is required");
 
+        if (userCredentialRepository.findByUser_Id(user.getId()).isPresent()){
+            throw new IllegalStateException("User already has a credential");
+        }
+
         PasswordValidationResult result = passwordValidation.validate(rawPassword);
 
         if (!result.valid()){

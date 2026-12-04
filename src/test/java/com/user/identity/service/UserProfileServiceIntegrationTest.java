@@ -2,17 +2,24 @@ package com.user.identity.service;
 
 import com.user.AbstractPostgresTest;
 import com.user.identity.dto.user.UserProfileUpdateRequest;
+import com.user.identity.dto.user.UserResponse;
 import com.user.identity.entity.User;
 import com.user.identity.exception.UserProfileValidationException;
 import com.user.identity.repository.UserRepository;
+import com.user.security.authentication.AuthenticatedUser;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
@@ -26,6 +33,26 @@ class UserProfileServiceIntegrationTest extends AbstractPostgresTest {
     @Autowired
     private UserRepository userRepository;
 
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
+
+    private void authenticateAs(UUID userId) {
+        AuthenticatedUser principal = new AuthenticatedUser(
+                userId,
+                UUID.randomUUID()
+        );
+
+        SecurityContextHolder.getContext().setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated(
+                        principal,
+                        null,
+                        List.of()
+                )
+        );
+    }
+
     @Test
     @DisplayName("Should persist profile update in database")
     void test_01(){
@@ -37,6 +64,8 @@ class UserProfileServiceIntegrationTest extends AbstractPostgresTest {
         );
 
         User savedUser = userRepository.saveAndFlush(user);
+
+        authenticateAs(savedUser.getId());
 
         UserProfileUpdateRequest request =
                 new UserProfileUpdateRequest("Jonathan Doe", null, null);
@@ -62,6 +91,8 @@ class UserProfileServiceIntegrationTest extends AbstractPostgresTest {
         );
 
         User savedUser = userRepository.saveAndFlush(user);
+
+        authenticateAs(savedUser.getId());
 
         UserProfileUpdateRequest request =
                 new UserProfileUpdateRequest("Jonathan Doe", "Jonathan", "James");
@@ -95,6 +126,8 @@ class UserProfileServiceIntegrationTest extends AbstractPostgresTest {
         User savedUser1 = userRepository.saveAndFlush(user1);
         User savedUser2 = userRepository.saveAndFlush(user2);
 
+        authenticateAs(savedUser1.getId());
+
         UserProfileUpdateRequest request1 =
                 new UserProfileUpdateRequest("Jonathan Doe", "Jonathan", "James");
 
@@ -119,6 +152,8 @@ class UserProfileServiceIntegrationTest extends AbstractPostgresTest {
     void test_04(){
         UUID userId = UUID.randomUUID();
 
+        authenticateAs(userId);
+
         UserProfileUpdateRequest request =
                 new UserProfileUpdateRequest("Jonathan Doe", "Jonathan", "James");
 
@@ -136,6 +171,8 @@ class UserProfileServiceIntegrationTest extends AbstractPostgresTest {
         );
 
         User savedUser = userRepository.saveAndFlush(user);
+
+        authenticateAs(savedUser.getId());
 
         UserProfileUpdateRequest request =
                 new UserProfileUpdateRequest("J".repeat(121), null, null);
@@ -162,6 +199,8 @@ class UserProfileServiceIntegrationTest extends AbstractPostgresTest {
 
         User savedUser = userRepository.saveAndFlush(user);
 
+        authenticateAs(savedUser.getId());
+
         UserProfileUpdateRequest request =
                 new UserProfileUpdateRequest(null, null, null);
 
@@ -187,6 +226,8 @@ class UserProfileServiceIntegrationTest extends AbstractPostgresTest {
 
         User savedUser = userRepository.saveAndFlush(user);
 
+        authenticateAs(savedUser.getId());
+
         assertThatThrownBy(() -> userProfileService.updateProfile(savedUser.getId(), null))
                 .isInstanceOf(UserProfileValidationException.class);;
 
@@ -208,6 +249,8 @@ class UserProfileServiceIntegrationTest extends AbstractPostgresTest {
         );
 
         User savedUser = userRepository.saveAndFlush(user);
+
+        authenticateAs(savedUser.getId());
 
         Instant originalCreatedAt = savedUser.getCreatedAt().truncatedTo(ChronoUnit.MICROS);
         Instant originalUpdatedAt = savedUser.getUpdatedAt().truncatedTo(ChronoUnit.MICROS);
@@ -235,6 +278,8 @@ class UserProfileServiceIntegrationTest extends AbstractPostgresTest {
 
         User savedUser = userRepository.saveAndFlush(user);
 
+        authenticateAs(savedUser.getId());
+
         long originalVersion = savedUser.getVersion();
 
         UserProfileUpdateRequest request =
@@ -258,6 +303,8 @@ class UserProfileServiceIntegrationTest extends AbstractPostgresTest {
         );
 
         User savedUser = userRepository.saveAndFlush(user);
+
+        authenticateAs(savedUser.getId());
 
         long originalVersion = savedUser.getVersion();
         Instant originalUpdatedAt = savedUser.getUpdatedAt();
@@ -285,6 +332,8 @@ class UserProfileServiceIntegrationTest extends AbstractPostgresTest {
 
         User savedUser = userRepository.saveAndFlush(user);
 
+        authenticateAs(savedUser.getId());
+
         savedUser.softDelete();
         userRepository.saveAndFlush(savedUser);
 
@@ -301,5 +350,113 @@ class UserProfileServiceIntegrationTest extends AbstractPostgresTest {
         assertThat(deletedUser.getDisplayName()).isEqualTo("John Doe");
         assertThat(deletedUser.getFirstName()).isEqualTo("John");
         assertThat(deletedUser.getLastName()).isEqualTo("Doe");
+    }
+    @Test
+    @DisplayName("Should allow user to retrieve their own profile")
+    void test_12() {
+        User user = new User(
+                "John Doe",
+                "John",
+                "Doe",
+                Clock.systemUTC()
+        );
+
+        User savedUser = userRepository.saveAndFlush(user);
+
+        authenticateAs(savedUser.getId());
+
+        UserResponse response = userProfileService.getProfile(savedUser.getId());
+
+        assertThat(response).isNotNull();
+        assertThat(response.id()).isEqualTo(savedUser.getId());
+        assertThat(response.displayName()).isEqualTo("John Doe");
+        assertThat(response.firstName()).isEqualTo("John");
+        assertThat(response.lastName()).isEqualTo("Doe");
+    }
+    @Test
+    @DisplayName("Should deny retrieving another user's profile")
+    void test_13() {
+        User user1 = new User(
+                "John Doe",
+                "John",
+                "Doe",
+                Clock.systemUTC()
+        );
+
+        User user2 = new User(
+                "Maria Silva",
+                "Maria",
+                "Silva",
+                Clock.systemUTC()
+        );
+
+        User savedUser1 = userRepository.saveAndFlush(user1);
+        User savedUser2 = userRepository.saveAndFlush(user2);
+
+        authenticateAs(savedUser1.getId());
+
+        assertThatThrownBy(() -> userProfileService.getProfile(savedUser2.getId()))
+                .isInstanceOf(AccessDeniedException.class);
+    }
+    @Test
+    @DisplayName("Should allow user to update their own profile")
+    void test_14() {
+        User user = new User(
+                "John Doe",
+                "John",
+                "Doe",
+                Clock.systemUTC()
+        );
+
+        User savedUser = userRepository.saveAndFlush(user);
+
+        authenticateAs(savedUser.getId());
+
+        UserProfileUpdateRequest request =
+                new UserProfileUpdateRequest("Jonathan Doe", "Jonathan", "James");
+
+        UserResponse response =
+                userProfileService.updateProfile(savedUser.getId(), request);
+
+        assertThat(response.id()).isEqualTo(savedUser.getId());
+        assertThat(response.displayName()).isEqualTo("Jonathan Doe");
+        assertThat(response.firstName()).isEqualTo("Jonathan");
+        assertThat(response.lastName()).isEqualTo("James");
+    }
+    @Test
+    @DisplayName("Should deny updating another user's profile")
+    void test_15() {
+        User user1 = new User(
+                "John Doe",
+                "John",
+                "Doe",
+                Clock.systemUTC()
+        );
+
+        User user2 = new User(
+                "Maria Silva",
+                "Maria",
+                "Silva",
+                Clock.systemUTC()
+        );
+
+        User savedUser1 = userRepository.saveAndFlush(user1);
+        User savedUser2 = userRepository.saveAndFlush(user2);
+
+        authenticateAs(savedUser1.getId());
+
+        UserProfileUpdateRequest request =
+                new UserProfileUpdateRequest("Maria Updated", "Maria", "Updated");
+
+        assertThatThrownBy(() ->
+                userProfileService.updateProfile(savedUser2.getId(), request)
+        ).isInstanceOf(AccessDeniedException.class);
+
+        User unchangedUser = userRepository.findByIdAndDeletedAtIsNull(savedUser2.getId())
+                .orElseThrow();
+
+        assertThat(unchangedUser.getDisplayName()).isEqualTo("Maria Silva");
+        assertThat(unchangedUser.getFirstName()).isEqualTo("Maria");
+        assertThat(unchangedUser.getLastName()).isEqualTo("Silva");
     }
 }

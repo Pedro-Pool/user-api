@@ -245,6 +245,57 @@ class EmailVerificationServiceTest {
         verify(tokenRepository).flush();
         verify(tokenRepository).save(any(EmailVerificationToken.class));
     }
+    @Test
+    @DisplayName("Should reject null email when creating token")
+    void test_10() {
+        assertThatThrownBy(() -> service.createToken(null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("User email is required");
+
+        verifyNoInteractions(tokenRepository);
+    }
+    @Test
+    @DisplayName("Should reject null encoded token")
+    void test_11() {
+        assertThatThrownBy(() -> service.verifyToken(null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Invalid token");
+
+        verifyNoInteractions(tokenRepository);
+    }
+    @Test
+    @DisplayName("Should reject blank encoded token")
+    void test_12() {
+        assertThatThrownBy(() -> service.verifyToken("   "))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Invalid token");
+
+        verifyNoInteractions(tokenRepository);
+    }
+    @Test
+    @DisplayName("Should reject revoked token")
+    void test_13() throws Exception {
+        byte[] rawToken = new byte[32];
+        Arrays.fill(rawToken, (byte) 5);
+
+        String encodedToken = Base64.getUrlEncoder()
+                .withoutPadding()
+                .encodeToString(rawToken);
+
+        byte[] tokenHash = MessageDigest.getInstance("SHA-256")
+                .digest(rawToken);
+
+        when(tokenRepository
+                .findByTokenHashAndUsedAtIsNullAndRevokedAtIsNull(tokenHash))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.verifyToken(encodedToken))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Invalid or expired token");
+
+        verify(tokenRepository)
+                .findByTokenHashAndUsedAtIsNullAndRevokedAtIsNull(tokenHash);
+    }
 
     private UserEmail createUserEmail() {
         User user = new User("Test", "pedro", "silva");
